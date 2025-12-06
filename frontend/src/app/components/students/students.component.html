@@ -1,0 +1,340 @@
+<div class="students-container">
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-light mb-4">
+    <div class="container-fluid">
+      <div class="d-flex align-items-center">
+        <i class="bi bi-mortarboard-fill text-primary me-2" style="font-size: 24px;"></i>
+        <span class="navbar-brand mb-0 fw-semibold">School Management</span>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <div class="d-flex align-items-center">
+          <div class="user-avatar">
+            <i class="bi bi-person-circle"></i>
+          </div>
+          <span class="ms-2 fw-medium">{{ username }}</span>
+        </div>
+        <button class="btn btn-outline-danger btn-sm" (click)="logout()">
+          <i class="bi bi-box-arrow-right me-1"></i>
+          Logout
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid">
+    <!-- Success Message -->
+    <div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+      <i class="bi bi-check-circle-fill me-2"></i>
+      {{ successMessage }}
+      <button type="button" class="btn-close" (click)="successMessage = ''" aria-label="Close"></button>
+    </div>
+
+    <!-- Error Message -->
+    <div *ngIf="errorMessage && !showModal" class="alert alert-danger alert-dismissible fade show" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      {{ errorMessage }}
+      <button type="button" class="btn-close" (click)="errorMessage = ''" aria-label="Close"></button>
+    </div>
+
+    <!-- Import Result -->
+    <div *ngIf="importResult" class="alert alert-info alert-dismissible fade show" role="alert">
+      <h6 class="alert-heading">
+        <i class="bi bi-info-circle-fill me-2"></i>
+        Import Results
+      </h6>
+      <p class="mb-2">{{ importResult.message }}</p>
+      <div class="mb-2">
+        <span class="badge bg-success me-2">Success: {{ importResult.successCount }}</span>
+        <span class="badge bg-danger">Failed: {{ importResult.failedCount }}</span>
+      </div>
+      <div *ngIf="importResult.errors && importResult.errors.length > 0" class="mt-2">
+        <small><strong>Errors:</strong></small>
+        <ul class="mb-0">
+          <li *ngFor="let error of importResult.errors.slice(0, 5)"><small>{{ error }}</small></li>
+          <li *ngIf="importResult.errors.length > 5"><small>... and {{ importResult.errors.length - 5 }} more</small></li>
+        </ul>
+      </div>
+      <button type="button" class="btn-close" (click)="closeImportResult()" aria-label="Close"></button>
+    </div>
+
+    <!-- Header & Actions -->
+    <div class="page-header mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h3 class="mb-1 fw-semibold">Students</h3>
+          <p class="text-muted mb-0">Manage your student database</p>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-primary" (click)="openCreateModal()">
+            <i class="bi bi-plus-lg me-2"></i>
+            Add Student
+          </button>
+          <button class="btn btn-outline-primary" (click)="exportToCsv()">
+            <i class="bi bi-download me-2"></i>
+            Export
+          </button>
+          <label class="btn btn-outline-primary mb-0" [class.disabled]="importLoading">
+            <i class="bi bi-upload me-2"></i>
+            {{ importLoading ? 'Importing...' : 'Import' }}
+            <input type="file" hidden accept=".csv" (change)="onFileSelected($event)" [disabled]="importLoading">
+          </label>
+        </div>
+      </div>
+
+      <!-- Filters Card -->
+      <div class="filters-card">
+        <div class="row g-3">
+          <div class="col-md-5">
+            <div class="search-box">
+              <i class="bi bi-search search-icon"></i>
+              <input
+                type="text"
+                class="form-control"
+                placeholder="Search by username or ID..."
+                [(ngModel)]="searchQuery"
+                (keyup.enter)="onSearch()"
+              >
+            </div>
+          </div>
+          <div class="col-md-3">
+            <select class="form-select" [(ngModel)]="selectedLevel" (change)="onFilterChange()">
+              <option value="">All Levels</option>
+              <option *ngFor="let level of levels" [value]="level">{{ getLevelDisplay(level) }}</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <div class="d-flex gap-2">
+              <button class="btn btn-outline-primary flex-grow-1" (click)="onSearch()">
+                <i class="bi bi-funnel me-2"></i>
+                Apply Filters
+              </button>
+              <button class="btn btn-outline-secondary" (click)="resetFilters()" title="Reset filters">
+                <i class="bi bi-arrow-counterclockwise"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Students Table Card -->
+    <div class="students-table-card">
+      <div class="table-header">
+        <h5 class="mb-0">
+          <i class="bi bi-people-fill me-2"></i>
+          Students ({{ totalElements }} total)
+        </h5>
+      </div>
+      
+      <div *ngIf="loading" class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-3 text-muted mb-0">Loading students...</p>
+      </div>
+
+      <div *ngIf="!loading && students.length === 0" class="text-center py-5">
+        <div class="empty-state">
+          <i class="bi bi-inbox"></i>
+          <p class="mb-0">No students found</p>
+        </div>
+      </div>
+
+      <div *ngIf="!loading && students.length > 0">
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th (click)="onSort('id')" class="sortable">
+                  ID
+                  <i class="bi ms-1" [class.bi-arrow-up]="sortBy === 'id' && sortDir === 'asc'" 
+                     [class.bi-arrow-down]="sortBy === 'id' && sortDir === 'desc'"></i>
+                </th>
+                <th (click)="onSort('username')" class="sortable">
+                  Username
+                  <i class="bi ms-1" [class.bi-arrow-up]="sortBy === 'username' && sortDir === 'asc'" 
+                     [class.bi-arrow-down]="sortBy === 'username' && sortDir === 'desc'"></i>
+                </th>
+                <th>Level</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th class="text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let student of students">
+                <td><span class="student-id">{{ student.id }}</span></td>
+                <td class="fw-medium">
+                  <i class="bi bi-person-badge me-2 text-primary"></i>
+                  {{ student.username }}
+                </td>
+                <td>
+                  <span class="level-badge" [ngClass]="getLevelClass(student.level)">
+                    {{ getLevelDisplay(student.level) }}
+                  </span>
+                </td>
+                <td>{{ student.firstName }} {{ student.lastName }}</td>
+                <td class="text-muted">{{ student.email || '-' }}</td>
+                <td class="text-muted">{{ student.phone || '-' }}</td>
+                <td class="text-center">
+                  <div class="action-buttons">
+                    <button class="btn btn-sm btn-icon" (click)="openEditModal(student)" title="Edit">
+                      <i class="bi bi-pencil"></i>
+                    </button>
+                    <button class="btn btn-sm btn-icon btn-danger" (click)="deleteStudent(student.id!)" title="Delete">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="table-footer">
+          <div class="d-flex justify-content-between align-items-center">
+            <div class="pagination-info">
+              Showing {{ currentPage * pageSize + 1 }} to {{ Math.min((currentPage + 1) * pageSize, totalElements) }} of {{ totalElements }} entries
+            </div>
+            <nav aria-label="Page navigation">
+              <ul class="pagination mb-0">
+                <li class="page-item" [class.disabled]="currentPage === 0">
+                  <button class="page-link" (click)="previousPage()" [disabled]="currentPage === 0">
+                    <i class="bi bi-chevron-left"></i>
+                  </button>
+                </li>
+                <li class="page-item active">
+                  <span class="page-link">{{ currentPage + 1 }}</span>
+                </li>
+                <li class="page-item disabled">
+                  <span class="page-link">of {{ totalPages }}</span>
+                </li>
+                <li class="page-item" [class.disabled]="currentPage >= totalPages - 1">
+                  <button class="page-link" (click)="nextPage()" [disabled]="currentPage >= totalPages - 1">
+                    <i class="bi bi-chevron-right"></i>
+                  </button>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create/Edit Modal -->
+<div class="modal fade" [class.show]="showModal" [style.display]="showModal ? 'block' : 'none'" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi" [class.bi-plus-lg]="!editMode" [class.bi-pencil]="editMode" class="me-2"></i>
+          {{ editMode ? 'Edit Student' : 'Add New Student' }}
+        </h5>
+        <button type="button" class="btn-close" (click)="closeModal()"></button>
+      </div>
+      <div class="modal-body">
+        <div *ngIf="errorMessage" class="alert alert-danger d-flex align-items-center" role="alert">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>
+          <div>{{ errorMessage }}</div>
+        </div>
+
+        <form #studentForm="ngForm">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Username *</label>
+              <input
+                type="text"
+                class="form-control"
+                [(ngModel)]="currentStudent.username"
+                name="username"
+                required
+                minlength="3"
+                placeholder="Enter username"
+              >
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Level *</label>
+              <select class="form-select" [(ngModel)]="currentStudent.level" name="level" required>
+                <option *ngFor="let level of levels" [value]="level">{{ getLevelDisplay(level) }}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row g-3 mt-1">
+            <div class="col-md-6">
+              <label class="form-label fw-medium">First Name</label>
+              <input
+                type="text"
+                class="form-control"
+                [(ngModel)]="currentStudent.firstName"
+                name="firstName"
+                placeholder="Enter first name"
+              >
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Last Name</label>
+              <input
+                type="text"
+                class="form-control"
+                [(ngModel)]="currentStudent.lastName"
+                name="lastName"
+                placeholder="Enter last name"
+              >
+            </div>
+          </div>
+
+          <div class="row g-3 mt-1">
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Email</label>
+              <input
+                type="email"
+                class="form-control"
+                [(ngModel)]="currentStudent.email"
+                name="email"
+                placeholder="Enter email"
+              >
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Phone</label>
+              <input
+                type="tel"
+                class="form-control"
+                [(ngModel)]="currentStudent.phone"
+                name="phone"
+                placeholder="Enter phone number"
+              >
+            </div>
+          </div>
+
+          <div class="mt-3">
+            <label class="form-label fw-medium">Address</label>
+            <textarea
+              class="form-control"
+              [(ngModel)]="currentStudent.address"
+              name="address"
+              rows="3"
+              placeholder="Enter address"
+            ></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="closeModal()" [disabled]="loading">
+          Cancel
+        </button>
+        <button type="button" class="btn btn-primary" (click)="saveStudent()" [disabled]="!studentForm.form.valid || loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-2" role="status"></span>
+          <i *ngIf="!loading" class="bi bi-check-lg me-2"></i>
+          {{ loading ? 'Saving...' : 'Save Student' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Backdrop -->
+<div class="modal-backdrop fade" [class.show]="showModal" *ngIf="showModal" (click)="closeModal()"></div>
