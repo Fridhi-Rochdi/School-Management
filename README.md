@@ -2,7 +2,7 @@
 
 A complete full-stack application for managing school students with secure authentication, CRUD operations, and CSV import/export functionality.
 
-## 🏗️ Architecture
+## Architecture
 
 This project consists of three main components:
 
@@ -10,45 +10,45 @@ This project consists of three main components:
 - **Frontend**: Angular 17 with Bootstrap 5
 - **Database**: PostgreSQL 16
 
-## ✨ Features
+## Features
 
 ### Backend Features
-- ✅ JWT-based authentication with BCrypt password hashing
-- ✅ Forgot password & reset password with email notifications
-- ✅ Full CRUD operations for students
-- ✅ Pagination, sorting, and filtering
-- ✅ Search by username or ID
-- ✅ CSV import/export functionality
-- ✅ Rate limiting (5 login attempts per minute)
-- ✅ Email service integration (Gmail SMTP)
-- ✅ Global exception handling with standardized error responses
-- ✅ Comprehensive Swagger/OpenAPI documentation
-- ✅ Extensive JUnit tests (Unit + Integration)
-- ✅ Clean architecture (Controllers, Services, Repositories, DTOs, Mappers)
+- JWT-based authentication with BCrypt password hashing
+- Forgot password & reset password with email notifications
+- Full CRUD operations for students
+- Pagination, sorting, and filtering
+- Search by username or ID
+- CSV import/export functionality
+- Rate limiting (5 login attempts per minute)
+- Email service integration (Gmail SMTP)
+- Global exception handling with standardized error responses
+- Comprehensive Swagger/OpenAPI documentation
+- Extensive JUnit tests (Unit + Integration)
+- Clean architecture (Controllers, Services, Repositories, DTOs, Mappers)
 
 ### Frontend Features
-- ✅ Modern, responsive UI with Bootstrap 5
-- ✅ JWT token management
-- ✅ Login and registration pages
-- ✅ Forgot password and reset password flows
-- ✅ Student list with pagination
-- ✅ Search and filter functionality
-- ✅ Create, edit, and delete students
-- ✅ CSV import/export with progress feedback
-- ✅ Loading states and error handling
-- ✅ Protected routes with authentication guard
+- Modern, responsive UI with Bootstrap 5
+- JWT token management
+- Login and registration pages
+- Forgot password and reset password flows
+- Student list with pagination
+- Search and filter functionality
+- Create, edit, and delete students
+- CSV import/export with progress feedback
+- Loading states and error handling
+- Protected routes with authentication guard
 
 ### Security Features
-- ✅ BCrypt password hashing
-- ✅ JWT token-based authentication
-- ✅ Secure password reset with time-limited tokens (1 hour expiry)
-- ✅ Rate limiting on login endpoint
-- ✅ CORS configuration
-- ✅ Input validation on both frontend and backend
-- ✅ SQL injection prevention with JPA
-- ✅ XSS protection headers
+- BCrypt password hashing
+- JWT token-based authentication
+- Secure password reset with time-limited tokens (1 hour expiry)
+- Rate limiting on login endpoint
+- CORS configuration
+- Input validation on both frontend and backend
+- SQL injection prevention with JPA
+- XSS protection headers
 
-## 📋 Prerequisites
+## Prerequisites
 
 Before running this project, ensure you have the following installed:
 
@@ -61,7 +61,7 @@ Before running this project, ensure you have the following installed:
 - Node.js 20+
 - PostgreSQL 16
 
-## 🚀 Quick Start with Docker
+## Quick Start with Docker
 
 ### 1. Clone the Repository
 
@@ -113,7 +113,7 @@ To remove volumes (database data):
 docker-compose down -v
 ```
 
-## 🛠️ Local Development Setup
+## Local Development Setup
 
 ### Backend Setup
 
@@ -193,7 +193,7 @@ cd frontend
 npm test
 ```
 
-## 📖 API Documentation
+## API Documentation
 
 ### Authentication Endpoints
 
@@ -363,7 +363,7 @@ file: <csv-file>
 | 429  | Too Many Requests | Rate limit exceeded |
 | 500  | Internal Server Error | Unexpected server error |
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 technicaltest/
@@ -403,7 +403,7 @@ technicaltest/
 └── README.md
 ```
 
-## 🧪 Testing
+## Testing
 
 ### Backend Tests
 
@@ -428,7 +428,7 @@ mvn test
 - Student service: CRUD operations, search, filter, pagination
 - Controller layer: HTTP requests, validation, error handling
 
-## 🔒 Security Implementation
+## Security Implementation
 
 ### Password Security
 - Passwords are hashed using BCrypt before storage
@@ -451,7 +451,7 @@ mvn test
 - Frontend: Angular form validation
 - All inputs sanitized to prevent SQL injection and XSS
 
-## 🔐 Password Reset Flow
+## Password Reset Flow
 
 ### How It Works
 
@@ -506,7 +506,7 @@ Your password has been changed successfully.
 If you didn't make this change, please contact support immediately.
 ```
 
-## 📝 CSV Import/Export
+## CSV Import/Export
 
 ### CSV Format
 
@@ -525,7 +525,7 @@ ID,Username,Level,First Name,Last Name,Email,Phone,Address
 - Errors are reported with line numbers
 - Partial imports are supported (valid rows are imported even if some fail)
 
-## 🐛 Troubleshooting
+## Troubleshooting
 
 ### Backend won't start
 - Check if PostgreSQL is running: `docker ps | grep postgres`
@@ -547,7 +547,7 @@ ID,Username,Level,First Name,Last Name,Email,Phone,Address
 - Clean up: `docker system prune -a --volumes`
 - Rebuild: `docker-compose up --build --force-recreate`
 
-## 📦 Technologies Used
+## Technologies Used
 
 ### Backend
 - Spring Boot 3.2.1
@@ -576,7 +576,7 @@ ID,Username,Level,First Name,Last Name,Email,Phone,Address
 - Health checks
 - Volume persistence
 
-## 👨‍💻 Development Notes
+## Development Notes
 
 ### Design Patterns Used
 - **Repository Pattern**: Data access abstraction
@@ -596,11 +596,11 @@ ID,Username,Level,First Name,Last Name,Email,Phone,Address
 - Input validation
 - Security best practices
 
-## 📄 License
+## License
 
 This project was created as a technical assessment for a job interview.
 
-## 🤝 Support
+## Support
 
 For any questions or issues, please check:
 1. Swagger documentation: http://localhost:8080/swagger-ui.html
@@ -609,4 +609,4 @@ For any questions or issues, please check:
 
 ---
 
-**Happy Coding! 🚀**
+**Happy Coding!**
